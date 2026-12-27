@@ -4,12 +4,12 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using Shuttle.Hopper;
+using Shuttle.Middleware;
 using Shuttle.Pigeon.Hosting;
 using Shuttle.Pigeon.MailKit;
 using Shuttle.Pigeon.Postmark;
 using Shuttle.Pigeon.SendGrid;
 using Shuttle.Pigeon.SqlServer;
-using Shuttle.Pipelines;
 using Shuttle.Reflection;
 
 namespace Shuttle.Pigeon.Server;
@@ -53,17 +53,11 @@ internal class Program
                         loggingBuilder.ClearProviders();
                         loggingBuilder.AddSerilog();
                     })
-                    .AddPipelines(options =>
+                    .AddMiddleware(options =>
                     {
-                        options.PipelineFailed += (eventArgs, _) =>
+                        options.MiddlewareFailed += (eventArgs, _) =>
                         {
-                            Log.Error(eventArgs.Pipeline.Exception?.AllMessages() ?? string.Empty);
-                            return Task.CompletedTask;
-                        };
-
-                        options.PipelineRecursiveException += (eventArgs, _) =>
-                        {
-                            Log.Error(eventArgs.Pipeline.Exception?.AllMessages() ?? string.Empty);
+                            Log.Error(eventArgs.Exception.AllMessages());
                             return Task.CompletedTask;
                         };
                     })
