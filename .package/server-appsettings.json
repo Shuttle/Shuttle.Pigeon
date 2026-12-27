@@ -27,16 +27,16 @@
     ]
   },
   "ConnectionStrings": {
-    "Access": "Data Source=database;Initial Catalog=Pigeon;user id=sa;password=Pass!000;TrustServerCertificate=true",
+    "Pigeon": "Data Source=database;Initial Catalog=Pigeon;user id=sa;password=Pass!000;TrustServerCertificate=true",
     "azure": "UseDevelopmentStorage=true;DevelopmentStorageProxyUri=http://azurite"
   },
   "Shuttle": {
-    "AzureStorageQueues": {
-      "azure": {
-        "StorageAccount": ""
-      }
-    },
     "Hopper": {
+      "AzureStorageQueues": {
+        "azure": {
+          "StorageAccount": ""
+        }
+      },
       "Inbox": {
         "WorkTransportUri": "azuresq://azure/pigeon-server-work",
         "DeferredTransportUri": "azuresq://azure/pigeon-server-deferred",
