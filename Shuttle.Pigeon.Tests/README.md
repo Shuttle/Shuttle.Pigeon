@@ -11,13 +11,13 @@ Add the relevant sections from the following content:
       "Recipient": "{your-address}@domain.com",
       "Sender": "noreply@domain.com"
     }
-  }
+  },
   "Shuttle": {
     "Pigeon": {
       "Postmark": {
         "ServerToken": "{server-token}"
-      }
-      "Smtp": {
+      },
+      "MailKit": {
         "Host": "mail.domain.com",
         "Username": "noreply@domain.com",
         "Password": "<Password>",
