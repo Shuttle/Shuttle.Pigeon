@@ -2,6 +2,18 @@
 
 A correspondence sending service.
 
+Shuttle.Pigeon consists of a message-processing server, a restful web API, and the NuGet packages used to interact with
+them.
+
+## Packages
+
+| Package | Purpose |
+| --- | --- |
+| `Shuttle.Pigeon.RestClient` | Calls the Shuttle.Pigeon web API via `IPigeonClient`. |
+| `Shuttle.Pigeon.WebApi.Contracts` | Request/response contracts for the web API. |
+| `Shuttle.Pigeon.Messages` | Messages for use with the Shuttle.Pigeon server. |
+
+All the packages share one version and are released together.
 
 ## Transports
 

@@ -1,9 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>1e4c5ac4-322f-4a4c-a51b-7253b90698f0</UserSecretsId>
   </PropertyGroup>
 
@@ -18,7 +15,7 @@
     <PackageReference Include="Serilog.Settings.Configuration" Version="10.0.1" />
     <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
     <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
-    <PackageReference Include="Shuttle.Access.AspNetCore" Version="13.0.0-rc.3" />
+    <PackageReference Include="Shuttle.Access.AspNetCore" Version="13.0.0-rc.4" />
     <PackageReference Include="Scalar.AspNetCore" Version="3.6.0" />
   </ItemGroup>
 
