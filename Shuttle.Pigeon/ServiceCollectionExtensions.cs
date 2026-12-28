@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
 
             services.AddOptions<PigeonOptions>().Configure(options =>
             {
+                options.ValidateServerCertificate = messageBuilder.Options.ValidateServerCertificate;
                 options.ChannelDefaultMessageSenders = messageBuilder.Options.ChannelDefaultMessageSenders;
             });
 

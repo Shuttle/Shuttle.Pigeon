@@ -4,8 +4,6 @@ using MailKit.Security;
 using Microsoft.Extensions.Options;
 using MimeKit;
 using Shuttle.Contract;
-using System.Net.Security;
-using System.Security.Cryptography.X509Certificates;
 
 namespace Shuttle.Pigeon.MailKit;
 
@@ -65,20 +63,14 @@ public class MailKitMessageSender(IOptions<PigeonOptions> pigeonOptions, IOption
 
         using var client = new SmtpClient();
 
-        var dnsName = message.FindParameter("DnsName")?.GetValue<string>() ?? string.Empty;
+        var validateServerCertificate = pigeonOptions.Value.ValidateServerCertificate;
+        var dnsName = message.FindParameter("DnsName")?.GetValue<string>() ?? mailKitOptions.Value.DnsName;
 
-        if (!string.IsNullOrEmpty(dnsName))
+        // The default MailKit validation applies when there is nothing to override.
+        if (!validateServerCertificate || !string.IsNullOrWhiteSpace(dnsName))
         {
-            client.ServerCertificateValidationCallback = (sender, certificate, _, errors) =>
-            {
-                if (!pigeonOptions.Value.ValidateServerCertificate || errors == SslPolicyErrors.None || dnsName == "*")
-                {
-                    return true;
-                }
-
-                return certificate is X509Certificate2 cert &&
-                       cert.GetNameInfo(X509NameType.DnsName, false).Equals(dnsName, StringComparison.OrdinalIgnoreCase);
-            };
+            client.ServerCertificateValidationCallback = (_, certificate, _, errors) =>
+                !validateServerCertificate || ServerCertificate.IsValid(certificate, errors, dnsName);
         }
 
         await client.ConnectAsync(message.FindParameter("Host")?.GetValue<string>() ?? mailKitOptions.Value.Host, message.FindParameter("Port")?.GetValue<int>() ?? mailKitOptions.Value.Port, SecureSocketOptions.Auto, cancellationToken); 

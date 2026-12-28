@@ -50,3 +50,31 @@ Example using RabbitMQ:
 ```
 
 The WebApi `MessageRoutes` URIs must point at the same transport as the server's work queue.
+
+## MailKit
+
+E-mail may be sent over SMTP by adding the `Shuttle:Pigeon:MailKit` section:
+
+```json
+{
+  "Shuttle": {
+    "Pigeon": {
+      "ValidateServerCertificate": true,
+      "MailKit": {
+        "Host": "mail.domain.com",
+        "Port": 587,
+        "DnsName": "*.provider.net",
+        "Username": "noreply@domain.com",
+        "Password": "<Password>",
+        "SenderAddress": "noreply@domain.com",
+        "SenderDisplayName": "<SenderDisplayName>"
+      }
+    }
+  }
+}
+```
+
+| Option | Description |
+| --- | --- |
+| `MailKit:DnsName` | Optional. The DNS name expected in the server certificate when it differs from `Host`. It must equal one of the names in the certificate, and the certificate must still be trusted. A value of `*` accepts any certificate. A `DnsName` message parameter takes precedence. |
+| `ValidateServerCertificate` | Defaults to `true`. When `false` any server certificate is accepted, which exposes the mailbox credentials to interception. |

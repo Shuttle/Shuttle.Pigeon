@@ -32,6 +32,7 @@ public static class PigeonBuilderExtensions
                 {
                     options.Host = mailKitBuilder.Options.Host;
                     options.Port = mailKitBuilder.Options.Port;
+                    options.DnsName = mailKitBuilder.Options.DnsName;
                     options.Username = mailKitBuilder.Options.Username;
                     options.Password = mailKitBuilder.Options.Password;
                     options.SenderAddress = mailKitBuilder.Options.SenderAddress;
