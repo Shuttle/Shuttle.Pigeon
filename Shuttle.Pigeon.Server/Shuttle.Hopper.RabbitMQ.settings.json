@@ -1,5 +1,4 @@
 {
-  "Assembly": "Shuttle.Hopper.RabbitMQ",
   "Options": {
     ".": {
       "Host": "localhost",

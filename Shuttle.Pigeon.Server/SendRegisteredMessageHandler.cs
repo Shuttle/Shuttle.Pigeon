@@ -29,8 +29,12 @@ public class SendRegisteredMessageHandler(PigeonDbContext dbContext, IMessageSer
         var pigeonMessage = new Message(message.Id, model.Channel, model.Content, model.ContentType)
             .AddRecipients(model.Recipients.Select(item => new Message.Recipient(item.Identifier, (RecipientType)item.Type)))
             .AddParameters(model.Parameters.Select(item => new Message.Parameter(item.Name, item.Value)))
-            .WithSubject(model.Subject)
-            .WithSender(model.Sender);
+            .WithSubject(model.Subject);
+
+        if (!string.IsNullOrWhiteSpace(model.Sender))
+        {
+            pigeonMessage.WithSender(model.Sender);
+        }
 
         foreach (var attachment in model.Attachments)
         {

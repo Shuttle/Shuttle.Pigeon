@@ -75,7 +75,7 @@ public class Program
             .UseTransportPlugins(webApplicationBuilder.Configuration, options =>
             {
                 options.PluginFolder = Environment.GetEnvironmentVariable("TRANSPORTS_FOLDER") ?? TransportPluginOptions.DefaultFolder;
-                options.SettingsFolder = Path.Combine(configurationFolder, TransportPluginOptions.DefaultFolder);
+                options.SettingsFolder = configurationFolder;
             })
             .Services
             .AddPigeon(pigeonBuilder =>

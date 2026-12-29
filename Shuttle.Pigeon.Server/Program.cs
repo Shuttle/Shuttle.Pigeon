@@ -70,7 +70,7 @@ internal class Program
                     .UseTransportPlugins(configuration, options =>
                     {
                         options.PluginFolder = Environment.GetEnvironmentVariable("TRANSPORTS_FOLDER") ?? TransportPluginOptions.DefaultFolder;
-                        options.SettingsFolder = Path.Combine(configurationFolder, TransportPluginOptions.DefaultFolder);
+                        options.SettingsFolder = configurationFolder;
                     })
                     .AddMessageHandlersFrom(typeof(Program).Assembly)
                     .Services
