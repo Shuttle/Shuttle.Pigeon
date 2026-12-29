@@ -1,0 +1,11 @@
+{
+  "Assembly": "Shuttle.Hopper.RabbitMQ",
+  "Options": {
+    ".": {
+      "Host": "localhost",
+      "VirtualHost": "/",
+      "Username": "guest",
+      "Password": "guest"
+    }
+  }
+}

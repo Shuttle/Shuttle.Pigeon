@@ -4,8 +4,8 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using Shuttle.Hopper;
+using Shuttle.Hopper.Plugins;
 using Shuttle.Middleware;
-using Shuttle.Pigeon.Hosting;
 using Shuttle.Pigeon.MailKit;
 using Shuttle.Pigeon.Postmark;
 using Shuttle.Pigeon.SendGrid;
@@ -36,6 +36,7 @@ internal class Program
 
         var configuration = new ConfigurationBuilder()
             .AddUserSecrets<Program>(true)
+            .AddEnvironmentVariables()
             .AddJsonFile(appsettingsPath)
             .Build();
 
@@ -66,7 +67,11 @@ internal class Program
                     {
                         configuration.GetSection(HopperOptions.SectionName).Bind(options);
                     })
-                    .UseConfiguredTransports(configuration)
+                    .UseTransportPlugins(configuration, options =>
+                    {
+                        options.PluginFolder = Environment.GetEnvironmentVariable("TRANSPORTS_FOLDER") ?? TransportPluginOptions.DefaultFolder;
+                        options.SettingsFolder = Path.Combine(configurationFolder, TransportPluginOptions.DefaultFolder);
+                    })
                     .AddMessageHandlersFrom(typeof(Program).Assembly)
                     .Services
                     .AddPigeon(pigeonBuilder =>

@@ -5,9 +5,11 @@
     <File Path=".package/dockerfile-linux-sqlserver-demo" />
     <File Path=".package/dockerfile-server" />
     <File Path=".package/dockerfile-webapi" />
+    <File Path=".package/get-transport.ps1" />
     <File Path=".package/package.msbuild" />
     <File Path=".package/server-appsettings.json" />
     <File Path=".package/webapi-appsettings.json" />
+    <File Path=".package/transports/AzureStorageQueues/settings.json" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".config/dotnet-tools.json" />
@@ -16,7 +18,6 @@
     <File Path="packager.json" />
     <File Path="README.md" />
   </Folder>
-  <Project Path="Shuttle.Pigeon.Hosting/Shuttle.Pigeon.Hosting.csproj" />
   <Project Path="Shuttle.Pigeon.MailKit/Shuttle.Pigeon.MailKit.csproj" />
   <Project Path="Shuttle.Pigeon.Messages/Shuttle.Pigeon.Messages.csproj" />
   <Project Path="Shuttle.Pigeon.Postmark/Shuttle.Pigeon.Postmark.csproj" />

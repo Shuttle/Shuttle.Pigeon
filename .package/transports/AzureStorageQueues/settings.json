@@ -1,0 +1,8 @@
+{
+  "Assembly": "Shuttle.Hopper.AzureStorageQueues",
+  "Options": {
+    "azure": {
+      "ConnectionString": "UseDevelopmentStorage=true;DevelopmentStorageProxyUri=http://azurite"
+    }
+  }
+}

@@ -17,28 +17,36 @@ All the packages share one version and are released together.
 
 ## Transports
 
-`Shuttle.Pigeon.Server` and `Shuttle.Pigeon.WebApi` register a Hopper transport for each transport configuration section that is present. The transport used for a queue is selected by the scheme of its URI, and the URI host selects the named transport (the child key of the section):
+`Shuttle.Pigeon.Server` and `Shuttle.Pigeon.WebApi` do not reference any Hopper transport. Transports are loaded when the application starts, using [Shuttle.Hopper.Plugins](https://github.com/Shuttle/Shuttle.Hopper/blob/master/Shuttle.Hopper.Plugins/README.md), so any transport that supports it may be used without changing Shuttle.Pigeon.
 
-| Transport | Section | URI |
-| --- | --- | --- |
-| Azure Storage Queues | `Shuttle:Hopper:AzureStorageQueues:{name}` | `azuresq://{name}/{queue}` |
-| RabbitMQ | `Shuttle:Hopper:RabbitMQ:{name}` | `rabbitmq://{name}/{queue}` |
+Each transport requires a folder with the same name, which is case-sensitive on Linux, in two locations:
 
-At least one transport section is required. For Azure Storage Queues, when neither `StorageAccount` nor `ConnectionString` is set, the connection string named `{name}` is used.
+| Location | Contents |
+| --- | --- |
+| `{TRANSPORTS_FOLDER}/{transport}` | The binaries of the transport. The `TRANSPORTS_FOLDER` environment variable is optional and defaults to the `transports` folder of the application. |
+| `{CONFIGURATION_FOLDER}/transports/{transport}/settings.json` | The settings of the transport. A transport is only loaded when this file exists, and at least one is required. |
 
-Example using RabbitMQ:
+The transport used for a queue is selected by the scheme of its URI, and the URI host selects the child key of `Options`. For example, the following `transports/RabbitMQ/settings.json` is used by `rabbitmq://local/{queue}`:
+
+```json
+{
+  "Assembly": "Shuttle.Hopper.RabbitMQ",
+  "Options": {
+    "local": {
+      "Host": "localhost",
+      "Username": "shuttle",
+      "Password": "shuttle!"
+    }
+  }
+}
+```
+
+The URIs are specified in `appsettings.json`:
 
 ```json
 {
   "Shuttle": {
     "Hopper": {
-      "RabbitMQ": {
-        "local": {
-          "Host": "localhost",
-          "Username": "shuttle",
-          "Password": "shuttle!"
-        }
-      },
       "Inbox": {
         "WorkTransportUri": "rabbitmq://local/pigeon-server-work",
         "DeferredTransportUri": "rabbitmq://local/pigeon-server-deferred",
@@ -50,6 +58,44 @@ Example using RabbitMQ:
 ```
 
 The WebApi `MessageRoutes` URIs must point at the same transport as the server's work queue.
+
+Any option may be overridden in the `Shuttle:Hopper:Transports:{transport}:Options` section of the application's configuration, for example using an environment variable:
+
+```text
+Shuttle__Hopper__Transports__RabbitMQ__Options__local__Password
+```
+
+### Adding a transport
+
+The Docker images contain the `AzureStorageQueues` and `RabbitMQ` transports. Any other transport is downloaded once, when the deployment is prepared, using the [`get-transport.ps1`](.package/get-transport.ps1) script. No code is required and nothing is downloaded when the applications run:
+
+```powershell
+./get-transport.ps1 -Package Shuttle.Hopper.Kafka -Version 24.0.0-rc.1 -Runtime linux-x64
+```
+
+The script requires PowerShell, the .NET SDK and access to the NuGet sources. It creates a `transports/Kafka` folder, which can be included in an image that is based on that of Shuttle.Pigeon:
+
+```dockerfile
+FROM shuttle/pigeon-server:{version}
+
+COPY ./transports/ /opt/shuttle.pigeon.server/transports/
+```
+
+The folder for the web API is `/opt/shuttle.pigeon.webapi/transports/`. The folder of a transport may also be mounted instead. In both cases the settings are provided in `{CONFIGURATION_FOLDER}/transports/Kafka/settings.json`.
+
+### Development
+
+The launch profiles use the `transports` folder in the root of the repository, which is not under source control. The `RabbitMQ` transport is active by default, so it has to be downloaded before the applications are run, and again when its version changes:
+
+```powershell
+./.package/get-transport.ps1 -Package Shuttle.Hopper.RabbitMQ -Version 24.0.0-rc.1
+```
+
+To use Azure Storage Queues instead, download `Shuttle.Hopper.AzureStorageQueues`, rename its `settings.inactive.json` in the `transports` folder of both projects to `settings.json`, and use the `azuresq` URIs in `appsettings.json`. The `RabbitMQ` settings may be renamed to `settings.inactive.json` when that transport is not required.
+
+### Upgrading
+
+The `Shuttle:Hopper:AzureStorageQueues` and `Shuttle:Hopper:RabbitMQ` sections of `appsettings.json` are no longer used, nor is the connection string with the name of an Azure Storage Queues transport. Move these to the `settings.json` of the transport.
 
 ## MailKit
 

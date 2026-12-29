@@ -16,11 +16,11 @@
     <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
     <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
     <PackageReference Include="Shuttle.Access.AspNetCore" Version="13.0.0-rc.4" />
+    <PackageReference Include="Shuttle.Hopper.Plugins" Version="24.0.0-rc.1" />
     <PackageReference Include="Scalar.AspNetCore" Version="3.6.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Shuttle.Pigeon.Hosting\Shuttle.Pigeon.Hosting.csproj" />
     <ProjectReference Include="..\Shuttle.Pigeon.Messages\Shuttle.Pigeon.Messages.csproj" />
     <ProjectReference Include="..\Shuttle.Pigeon.SqlServer\Shuttle.Pigeon.SqlServer.csproj" />
     <ProjectReference Include="..\Shuttle.Pigeon.WebApi.Contracts\Shuttle.Pigeon.WebApi.Contracts.csproj" />
@@ -29,6 +29,9 @@
 
   <ItemGroup>
     <Content Update="appsettings.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Update="transports\**\*.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

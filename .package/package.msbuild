@@ -6,11 +6,15 @@
         <RepositoryRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/..'))</RepositoryRoot>
         <DeploymentFolder>$(MSBuildProjectDirectory)/deployment</DeploymentFolder>
         <SqlServerProject>$(RepositoryRoot)/Shuttle.Pigeon.SqlServer/Shuttle.Pigeon.SqlServer.csproj</SqlServerProject>
+        <TransportVersion>24.0.0-rc.1</TransportVersion>
     </PropertyGroup>
 
     <ItemGroup>
         <ProjectReference Include="$(RepositoryRoot)/Shuttle.Pigeon.Server/Shuttle.Pigeon.Server.csproj" />
         <ProjectReference Include="$(RepositoryRoot)/Shuttle.Pigeon.WebApi/Shuttle.Pigeon.WebApi.csproj" />
+        <!-- The transports included in the images; see the README to use any other transport. -->
+        <Transport Include="Shuttle.Hopper.AzureStorageQueues" />
+        <Transport Include="Shuttle.Hopper.RabbitMQ" />
         <DockerFile Include="$(MSBuildProjectDirectory)/dockerfile-server">
             <Name>shuttle/pigeon-server</Name>
         </DockerFile>
@@ -35,14 +39,21 @@
     <Target Name="Package" DependsOnTargets="EfBundle">
         <Error Condition="'$(Version)' == ''" Text="Version property is required. Use /p:Version={version}" />
 
+        <!-- Files from a previous version would otherwise remain in the images. -->
+        <RemoveDir Directories="$(DeploymentFolder)/%(ProjectReference.Filename)" />
+
         <Exec
             Command="dotnet publish &quot;%(ProjectReference.Identity)&quot; -c Release -f net10.0 -r $(LinuxRuntimeIdentifier) --self-contained false --output &quot;$(DeploymentFolder)/%(ProjectReference.Filename)&quot;" />
 
         <ItemGroup>
             <AppSettingsFiles Include="$(DeploymentFolder)/**/appsettings*.json" />
+            <AppSettingsFiles Include="$(DeploymentFolder)/**/transports/**/settings*.json" />
         </ItemGroup>
 
         <Delete Files="@(AppSettingsFiles)" />
+
+        <Exec
+            Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)/get-transport.ps1&quot; -Package @(Transport, ',') -Version $(TransportVersion) -Runtime $(LinuxRuntimeIdentifier) -OutputFolder &quot;$(DeploymentFolder)/%(ProjectReference.Filename)/transports&quot;" />
 
         <Exec
             Command="docker build -t %(DockerFile.Name):latest -t %(DockerFile.Name):$(Version) -f &quot;%(DockerFile.Identity)&quot; &quot;$(MSBuildProjectDirectory)&quot;" />

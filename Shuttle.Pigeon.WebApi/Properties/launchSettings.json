@@ -6,7 +6,8 @@
       "launchUrl": "scalar/v1",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "CONFIGURATION_FOLDER": "."
+        "CONFIGURATION_FOLDER": ".",
+        "TRANSPORTS_FOLDER": "../../../../transports"
       },
       "dotnetRunMessages": true,
       "applicationUrl": "http://localhost:5268"

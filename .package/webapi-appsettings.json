@@ -27,7 +27,6 @@
     ]
   },
   "ConnectionStrings": {
-    "azure": "UseDevelopmentStorage=true;DevelopmentStorageProxyUri=http://azurite",
     "Pigeon": "Data Source=database;Initial Catalog=Pigeon;user id=sa;password=Pass!000;TrustServerCertificate=true"
   },
   "Shuttle": {
@@ -37,11 +36,6 @@
       }
     },
     "Hopper": {
-      "AzureStorageQueues": {
-        "azure": {
-          "StorageAccount": ""
-        }
-      },
       "MessageRoutes": [
         {
           "Uri": "azuresq://azure/pigeon-server-work",

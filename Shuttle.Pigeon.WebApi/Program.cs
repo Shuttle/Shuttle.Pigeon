@@ -3,7 +3,7 @@ using Scalar.AspNetCore;
 using Serilog;
 using Shuttle.Access.AspNetCore;
 using Shuttle.Hopper;
-using Shuttle.Pigeon.Hosting;
+using Shuttle.Hopper.Plugins;
 using Shuttle.Pigeon.SqlServer;
 
 namespace Shuttle.Pigeon.WebApi;
@@ -72,7 +72,11 @@ public class Program
             {
                 webApplicationBuilder.Configuration.GetSection(HopperOptions.SectionName).Bind(options);
             })
-            .UseConfiguredTransports(webApplicationBuilder.Configuration)
+            .UseTransportPlugins(webApplicationBuilder.Configuration, options =>
+            {
+                options.PluginFolder = Environment.GetEnvironmentVariable("TRANSPORTS_FOLDER") ?? TransportPluginOptions.DefaultFolder;
+                options.SettingsFolder = Path.Combine(configurationFolder, TransportPluginOptions.DefaultFolder);
+            })
             .Services
             .AddPigeon(pigeonBuilder =>
             {
