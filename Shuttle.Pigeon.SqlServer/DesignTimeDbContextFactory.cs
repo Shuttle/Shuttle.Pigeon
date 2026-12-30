@@ -9,44 +9,39 @@ public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<PigeonDbCo
 {
     public PigeonDbContext CreateDbContext(string[] args)
     {
-        var connectionString = GetConnectionString(args);
+        /*
+            Either specify the connection string as an application argument:
 
-        var optionsBuilder = new DbContextOptionsBuilder<PigeonDbContext>();
+                dotnet ef database update -- --connection "<connection-string>"
 
-        optionsBuilder.UseSqlServer(connectionString, sqlServerOptions =>
-        {
-            sqlServerOptions.MigrationsHistoryTable("__EFMigrationsHistory", "pigeon");
-        });
+            or right-click on `Shuttle.Pigeon.SqlServer` and select `Manage User Secrets`:
 
-        return new PigeonDbContext(
-            Options.Create(new PigeonSqlServerOptions
-            {
-                ConnectionString = connectionString
-            }),
-            optionsBuilder.Options);
-    }
-
-    private static string GetConnectionString(string[] args)
-    {
-        for (var i = 0; i < args.Length; i++)
-        {
-            if (!string.Equals(args[i], "--connection", StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-
-            return i + 1 >= args.Length 
-                ? throw new ArgumentException("Missing value for --connection.") 
-                : args[i + 1];
-        }
+                {
+                  "Shuttle": {
+                    "Pigeon": {
+                      "SqlServer": {
+                        "ConnectionString": "Data Source=.;Initial Catalog=Pigeon;user id=<user>;password=<password>;TrustServerCertificate=true"
+                      }
+                    }
+                  }
+                }
+        */
 
         var configuration = new ConfigurationBuilder()
             .AddUserSecrets<DesignTimeDbContextFactory>()
-            .AddCommandLine(args)
+            .AddCommandLine(args, new Dictionary<string, string>
+            {
+                ["--connection"] = $"{PigeonSqlServerOptions.SectionName}:{nameof(PigeonSqlServerOptions.ConnectionString)}"
+            })
             .Build();
 
-        return configuration.GetConnectionString("Pigeon")
-               ?? throw new ApplicationException(
-                   "Missing connection string 'Pigeon' (either via --connection or configuration).");
+        var options = configuration.GetSection(PigeonSqlServerOptions.SectionName).Get<PigeonSqlServerOptions>()
+                      ?? throw new InvalidOperationException($"Could not find a section called '{PigeonSqlServerOptions.SectionName}' in the configuration.");
+
+        var optionsBuilder = new DbContextOptionsBuilder<PigeonDbContext>();
+
+        optionsBuilder.UseSqlServer(options.ConnectionString, builder => builder.MigrationsHistoryTable("__EFMigrationsHistory", "pigeon"));
+
+        return new(Options.Create(options), optionsBuilder.Options);
     }
 }
