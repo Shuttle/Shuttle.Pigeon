@@ -12,18 +12,18 @@ var configuration =
         .AddJsonFile("appsettings.json")
         .Build();
 
-serviceCollection.AddPigeonClient(builder =>
+services.AddPigeonClient(options =>
 {
-    builder.Options.BaseAddress = "__BaseAddress__";
-    
+    options.BaseAddress = new Uri("__BaseAddress__");
+
     // or bind from configuration
     configuration
-        .GetSection(MessageClientOptions.SectionName)
-        .Bind(builder.Options);
+        .GetSection(PigeonClientOptions.SectionName)
+        .Bind(options);
 
-    // HttpRequest configuration
-    TBD
-})
+    // optionally, configure each request, e.g. to add an authorization header
+    options.ConfigureHttpRequestAsync = (request, serviceProvider) => Task.CompletedTask;
+});
 ```
 
 The default JSON settings structure is as follows:
@@ -33,7 +33,7 @@ The default JSON settings structure is as follows:
   "Shuttle": {
     "Pigeon": {
       "Client": {
-        "BaseAddress": "__BaseAddress__",
+        "BaseAddress": "__BaseAddress__"
       }
     }
   }

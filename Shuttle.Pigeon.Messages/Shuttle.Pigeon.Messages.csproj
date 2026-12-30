@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <Description>Messages for use with Shuttle.Pigeon implementations.</Description>
-    <Version>3.1.2-rc.1</Version>
+    <Version>4.0.0-rc.1</Version>
     <PackageTags>mail comms correspondence</PackageTags>
   </PropertyGroup>
 

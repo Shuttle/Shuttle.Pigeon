@@ -92,9 +92,9 @@ The launch profiles use the `transports` folder in the root of the repository, w
 
 To use Azure Storage Queues instead, download `Shuttle.Hopper.AzureStorageQueues`, rename `Shuttle.Hopper.AzureStorageQueues.settings.inactive.json` in both projects to `Shuttle.Hopper.AzureStorageQueues.settings.json`, and use the `azuresq` URIs in `appsettings.json`. The `Shuttle.Hopper.RabbitMQ.settings.json` files may be renamed in the same way when that transport is not required.
 
-### Upgrading
+### Upgrading to 4.0.0
 
-The `Shuttle:Hopper:AzureStorageQueues` and `Shuttle:Hopper:RabbitMQ` sections of `appsettings.json` are no longer used, nor is the connection string with the name of an Azure Storage Queues transport. Move these to the settings file of the transport.
+The `Shuttle:Hopper:AzureStorageQueues` and `Shuttle:Hopper:RabbitMQ` sections of `appsettings.json` are no longer used, nor is the connection string with the name of an Azure Storage Queues transport. Move these to the settings file of the transport, and any overrides, such as user secrets, to `Shuttle:Hopper:Transports:{transport}:Options`. The applications do not start without a settings file.
 
 ## MailKit
 

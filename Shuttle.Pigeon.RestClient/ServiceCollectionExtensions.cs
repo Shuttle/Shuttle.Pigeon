@@ -15,6 +15,7 @@ public static class ServiceCollectionExtensions
 
             services.TryAddSingleton<IPigeonClient, PigeonClient>();
 
+            services.AddTransient<PigeonHttpMessageHandler>();
             services.AddHttpClient<IPigeonClient, PigeonClient>("PigeonClient", (serviceProvider, client) =>
                 {
                     client.BaseAddress = serviceProvider.GetRequiredService<IOptions<PigeonClientOptions>>().Value.BaseAddress;

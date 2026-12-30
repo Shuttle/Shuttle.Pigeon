@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Shuttle.Pigeon.MailKit\Shuttle.Pigeon.MailKit.csproj" />
     <ProjectReference Include="..\Shuttle.Pigeon.Postmark\Shuttle.Pigeon.Postmark.csproj" />
+    <ProjectReference Include="..\Shuttle.Pigeon.RestClient\Shuttle.Pigeon.RestClient.csproj" />
     <ProjectReference Include="..\Shuttle.Pigeon.SendGrid\Shuttle.Pigeon.SendGrid.csproj" />
     <ProjectReference Include="..\Shuttle.Pigeon.Server\Shuttle.Pigeon.Server.csproj" />
   </ItemGroup>
