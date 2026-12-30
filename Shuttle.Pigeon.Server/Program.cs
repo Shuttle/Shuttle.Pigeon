@@ -10,7 +10,6 @@ using Shuttle.Pigeon.MailKit;
 using Shuttle.Pigeon.Postmark;
 using Shuttle.Pigeon.SendGrid;
 using Shuttle.Pigeon.SqlServer;
-using Shuttle.Reflection;
 
 namespace Shuttle.Pigeon.Server;
 
@@ -58,7 +57,7 @@ internal class Program
                     {
                         options.MiddlewareFailed += (eventArgs, _) =>
                         {
-                            Log.Error(eventArgs.Exception.AllMessages());
+                            Log.Error(eventArgs.Exception, "[middleware failed] : type = '{MiddlewareType}'", eventArgs.MiddlewareType.FullName);
                             return Task.CompletedTask;
                         };
                     })
