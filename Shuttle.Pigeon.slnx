@@ -9,7 +9,6 @@
     <File Path=".package/package.msbuild" />
     <File Path=".package/server-appsettings.json" />
     <File Path=".package/webapi-appsettings.json" />
-    <File Path=".package/Shuttle.Hopper.AzureStorageQueues.settings.json" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".config/dotnet-tools.json" />
