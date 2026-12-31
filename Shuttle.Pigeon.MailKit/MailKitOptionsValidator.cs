@@ -11,14 +11,9 @@ public class MailKitOptionsValidator : IValidateOptions<MailKitOptions>
             return ValidateOptionsResult.Fail("Option 'Host' may not be empty.");
         }
 
-        if (string.IsNullOrWhiteSpace(options.Username))
+        if (!string.IsNullOrWhiteSpace(options.Username) && string.IsNullOrWhiteSpace(options.Password))
         {
-            return ValidateOptionsResult.Fail("Option 'Username' may not be empty.");
-        }
-
-        if (string.IsNullOrWhiteSpace(options.Password))
-        {
-            return ValidateOptionsResult.Fail("Option 'Password' may not be empty.");
+            return ValidateOptionsResult.Fail("Option 'Password' may not be empty when option 'Username' is specified.");
         }
 
         if (string.IsNullOrWhiteSpace(options.SenderAddress))

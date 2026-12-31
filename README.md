@@ -122,4 +122,51 @@ E-mail may be sent over SMTP by adding the `Shuttle:Pigeon:MailKit` section:
 | Option | Description |
 | --- | --- |
 | `MailKit:DnsName` | Optional. The DNS name expected in the server certificate when it differs from `Host`. It must equal one of the names in the certificate, and the certificate must still be trusted. A value of `*` accepts any certificate. A `DnsName` message parameter takes precedence. |
+| `MailKit:Username` | Optional. When empty, no authentication takes place, e.g. for a local mail catcher or an internal relay. A `Password` is required when it is specified. |
+| `MailKit:AllowConnectionParameters` | Defaults to `true`, where the `Host`, `Port`, `DnsName`, `Username` and `Password` parameters of a message take precedence over the options. When `false` these parameters are ignored, so that every MailKit message is sent to the configured `Host`. |
 | `ValidateServerCertificate` | Defaults to `true`. When `false` any server certificate is accepted, which exposes the mailbox credentials to interception. |
+
+### Local testing
+
+E-mail may be captured locally, rather than delivered, using a mail catcher such as [Mailpit](https://mailpit.axllent.org). The ports are only published on the local machine:
+
+```powershell
+docker run -d --name mailpit -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit
+```
+
+Specify the options for `Shuttle.Pigeon.Server`, for example using user secrets:
+
+```json
+{
+  "Shuttle": {
+    "Pigeon": {
+      "MailKit": {
+        "Host": "localhost",
+        "Port": 1025,
+        "Username": "",
+        "Password": "",
+        "SenderAddress": "noreply@example.test",
+        "SenderDisplayName": "Local",
+        "AllowConnectionParameters": false
+      }
+    }
+  }
+}
+```
+
+Set `AllowConnectionParameters` to `false`, since a message with a `Host` parameter would otherwise still be sent to that host. The option only applies to MailKit: a message that is sent using Postmark or SendGrid is delivered, so `mailKit` should be the only sender that is configured.
+
+When the server runs in a container, `localhost` refers to that container. Connect Mailpit to the network of the server and use `mailpit` as the `Host`:
+
+```powershell
+docker network connect {network} mailpit
+```
+
+The captured messages are available at `http://localhost:8025`, and may be queried by a test:
+
+```text
+GET http://localhost:8025/api/v1/search?query=to:recipient@example.test
+GET http://localhost:8025/api/v1/message/{id}
+```
+
+Messages are sent asynchronously, so a test that sends through the server should repeat the search until the message arrives or a timeout expires.

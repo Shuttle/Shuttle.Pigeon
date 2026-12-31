@@ -13,8 +13,19 @@ public class MailKitOptions
     /// </summary>
     public string DnsName { get; set; } = string.Empty;
 
+    /// <summary>
+    ///     The username used to authenticate. When empty, no authentication takes place, e.g. for a local mail catcher or an
+    ///     internal relay.
+    /// </summary>
     public string Username { get; set; } = string.Empty;
+
     public string Password { get; set; } = string.Empty;
     public string SenderAddress { get; set; } = string.Empty;
     public string SenderDisplayName { get; set; } = string.Empty;
+
+    /// <summary>
+    ///     When `true`, the `Host`, `Port`, `DnsName`, `Username` and `Password` parameters of a message take precedence over
+    ///     these options. When `false` the parameters are ignored, so that every message is sent to the configured `Host`.
+    /// </summary>
+    public bool AllowConnectionParameters { get; set; } = true;
 }

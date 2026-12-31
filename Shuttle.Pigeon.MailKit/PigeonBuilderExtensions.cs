@@ -37,6 +37,7 @@ public static class PigeonBuilderExtensions
                     options.Password = mailKitBuilder.Options.Password;
                     options.SenderAddress = mailKitBuilder.Options.SenderAddress;
                     options.SenderDisplayName = mailKitBuilder.Options.SenderDisplayName;
+                    options.AllowConnectionParameters = mailKitBuilder.Options.AllowConnectionParameters;
                 });
 
             return pigeonBuilder;

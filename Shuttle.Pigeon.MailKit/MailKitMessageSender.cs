@@ -64,7 +64,7 @@ public class MailKitMessageSender(IOptions<PigeonOptions> pigeonOptions, IOption
         using var client = new SmtpClient();
 
         var validateServerCertificate = pigeonOptions.Value.ValidateServerCertificate;
-        var dnsName = message.FindParameter("DnsName")?.GetValue<string>() ?? mailKitOptions.Value.DnsName;
+        var dnsName = FindConnectionParameter(message, "DnsName")?.GetValue<string>() ?? mailKitOptions.Value.DnsName;
 
         // The default MailKit validation applies when there is nothing to override.
         if (!validateServerCertificate || !string.IsNullOrWhiteSpace(dnsName))
@@ -73,9 +73,21 @@ public class MailKitMessageSender(IOptions<PigeonOptions> pigeonOptions, IOption
                 !validateServerCertificate || ServerCertificate.IsValid(certificate, errors, dnsName);
         }
 
-        await client.ConnectAsync(message.FindParameter("Host")?.GetValue<string>() ?? mailKitOptions.Value.Host, message.FindParameter("Port")?.GetValue<int>() ?? mailKitOptions.Value.Port, SecureSocketOptions.Auto, cancellationToken); 
-        await client.AuthenticateAsync(message.FindParameter("Username")?.GetValue<string>() ?? mailKitOptions.Value.Username, message.FindParameter("Password")?.GetValue<string>() ?? mailKitOptions.Value.Password, cancellationToken);
+        await client.ConnectAsync(FindConnectionParameter(message, "Host")?.GetValue<string>() ?? mailKitOptions.Value.Host, FindConnectionParameter(message, "Port")?.GetValue<int>() ?? mailKitOptions.Value.Port, SecureSocketOptions.Auto, cancellationToken);
+
+        var username = FindConnectionParameter(message, "Username")?.GetValue<string>() ?? mailKitOptions.Value.Username;
+
+        if (!string.IsNullOrWhiteSpace(username))
+        {
+            await client.AuthenticateAsync(username, FindConnectionParameter(message, "Password")?.GetValue<string>() ?? mailKitOptions.Value.Password, cancellationToken);
+        }
+
         await client.SendAsync(mimeMessage, cancellationToken);
         await client.DisconnectAsync(true, cancellationToken);
+    }
+
+    private Message.Parameter? FindConnectionParameter(Message message, string name)
+    {
+        return mailKitOptions.Value.AllowConnectionParameters ? message.FindParameter(name) : null;
     }
 }
