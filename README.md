@@ -17,13 +17,13 @@ All the packages share one version and are released together.
 
 ## Transports
 
-`Shuttle.Pigeon.Server` and `Shuttle.Pigeon.WebApi` do not reference any Hopper transport. Transports are loaded when the application starts, using [Shuttle.Hopper.Plugins](https://github.com/Shuttle/Shuttle.Hopper/blob/master/Shuttle.Hopper.Plugins/README.md), so any transport that supports it may be used without changing Shuttle.Pigeon.
+`Shuttle.Pigeon.Server` and `Shuttle.Pigeon.WebApi` do not reference any Hopper transport. Transports are loaded when the application starts, using [Shuttle.Plugins](https://github.com/Shuttle/Shuttle.PlugIns), so any transport that supports it may be used without changing Shuttle.Pigeon.
 
 Each transport requires its binaries and a settings file, whose names are case-sensitive on Linux:
 
 | Location | Contents |
 | --- | --- |
-| `{TRANSPORTS_FOLDER}/{transport}` | The binaries of the transport. The `TRANSPORTS_FOLDER` environment variable is optional and defaults to the `transports` folder of the application. |
+| `{PLUGINS_FOLDER}/Shuttle.Hopper.{transport}` | The binaries of the transport. The `PLUGINS_FOLDER` environment variable is optional and defaults to the `plugins` folder of the application. |
 | `{CONFIGURATION_FOLDER}/Shuttle.Hopper.{transport}.settings.json` | The settings of the transport, next to `appsettings.json`. A transport is only loaded when this file exists, and at least one is required. |
 
 The transport used for a queue is selected by the scheme of its URI, and the URI host selects the child key of `Options`. For example, the following `Shuttle.Hopper.RabbitMQ.settings.json` is used by `rabbitmq://local/{queue}`:
@@ -58,28 +58,32 @@ The URIs are specified in `appsettings.json`:
 
 The WebApi `MessageRoutes` URIs must point at the same transport as the server's work queue.
 
-Any option may be overridden in the `Shuttle:Hopper:Transports:{transport}:Options` section of the application's configuration, for example using an environment variable:
+Any option may be overridden in the `Shuttle:Plugins:Shuttle.Hopper.{transport}:Options` section of the application's configuration, for example using an environment variable:
 
 ```text
-Shuttle__Hopper__Transports__RabbitMQ__Options__local__Password
+Shuttle__Plugins__Shuttle.Hopper.RabbitMQ__Options__local__Password
 ```
+
+The name contains dots, which Docker accepts but the `export` command of `bash` does not.
 
 ### Adding a transport
 
-The Docker images do not contain any transport. Each transport is available as an image that contains only its binaries, such as `shuttle/hopper-transport-azurestoragequeues`; see [Transport images](https://github.com/Shuttle/Shuttle.Hopper/blob/master/Shuttle.Hopper.Plugins/README.md#transport-images) for all of them. The tag is the version of `Shuttle.Hopper`, and has to have the same major version as that used by Shuttle.Pigeon, which is `24` for Shuttle.Pigeon `4.0.0`.
+The Docker images do not contain any transport. Each transport is available as an image that contains only its binaries, such as `shuttle/hopper-transport-azurestoragequeues`; see [Plugins](https://github.com/Shuttle/Shuttle.Hopper/blob/master/README.md#plugins) for all of them. The tag is the version of `Shuttle.Hopper`, and has to have the same major version as that used by Shuttle.Pigeon, which is `24` for Shuttle.Pigeon `4.0.0`.
 
 #### Docker
 
-Copy the transport to a volume, which is used by both the server and the web API:
+The [`docker-compose.yml`](.package/docker-compose.yml) file runs the server, the web API, a database and Azurite, and includes the transport. The web API uses the Shuttle.Access web API at `http://host.docker.internal:5599`, which is port `5599` of the computer that runs Docker; change `Shuttle:Access:Authorization:BaseAddress` in `webapi-appsettings.json` to use another one.
+
+To run the containers individually, copy the transport to a volume, which is used by both the server and the web API:
 
 ```powershell
-docker run --rm -v pigeon-transports:/transports shuttle/hopper-transport-azurestoragequeues:24.0.0-rc.1
+docker run --rm -v pigeon-plugins:/target shuttle/hopper-transport-azurestoragequeues:24.0.0-rc.1
 ```
 
 Then specify the volume, and the settings file of the transport, for each container:
 
 ```powershell
-docker run -d --name pigeon-server -e "CONFIGURATION_FOLDER=/configuration" -e "TRANSPORTS_FOLDER=/transports" -v "pigeon-transports:/transports:ro" -v "{folder}/server-appsettings.json:/configuration/appsettings.json:ro" -v "{folder}/Shuttle.Hopper.AzureStorageQueues.settings.json:/configuration/Shuttle.Hopper.AzureStorageQueues.settings.json:ro" shuttle/pigeon-server:{version}
+docker run -d --name pigeon-server -e "CONFIGURATION_FOLDER=/configuration" -e "PLUGINS_FOLDER=/plugins" -v "pigeon-plugins:/plugins:ro" -v "{folder}/server-appsettings.json:/configuration/appsettings.json:ro" -v "{folder}/Shuttle.Hopper.AzureStorageQueues.settings.json:/configuration/Shuttle.Hopper.AzureStorageQueues.settings.json:ro" shuttle/pigeon-server:{version}
 ```
 
 Run the transport image again, and restart the containers, to use another version of the transport.
@@ -95,7 +99,7 @@ template: {
       name: 'transport'
       image: transportImage
       volumeMounts: [
-        { volumeName: 'transports', mountPath: '/transports' }
+        { volumeName: 'plugins', mountPath: '/target' }
       ]
     }
   ]
@@ -105,16 +109,16 @@ template: {
       image: pigeonServerImage
       env: [
         { name: 'CONFIGURATION_FOLDER', value: '/configuration' }
-        { name: 'TRANSPORTS_FOLDER', value: '/transports' }
+        { name: 'PLUGINS_FOLDER', value: '/plugins' }
       ]
       volumeMounts: [
-        { volumeName: 'transports', mountPath: '/transports' }
+        { volumeName: 'plugins', mountPath: '/plugins' }
         { volumeName: 'configuration', mountPath: '/configuration' }
       ]
     }
   ]
   volumes: [
-    { name: 'transports', storageType: 'EmptyDir' }
+    { name: 'plugins', storageType: 'EmptyDir' }
     {
       name: 'configuration'
       storageType: 'Secret'
@@ -129,37 +133,37 @@ template: {
 
 #### Custom image
 
-The transport may also be included in an image that is based on that of Shuttle.Pigeon, in which case `TRANSPORTS_FOLDER` is not required:
+The transport may also be included in an image that is based on that of Shuttle.Pigeon, in which case `PLUGINS_FOLDER` is not required:
 
 ```dockerfile
 FROM shuttle/pigeon-server:{version}
 
-COPY --from=shuttle/hopper-transport-azurestoragequeues:24.0.0-rc.1 /plugins/ /opt/shuttle.pigeon.server/transports/
+COPY --from=shuttle/hopper-transport-azurestoragequeues:24.0.0-rc.1 /plugins/ /opt/shuttle.pigeon.server/plugins/
 ```
 
-The folder for the web API is `/opt/shuttle.pigeon.webapi/transports/`.
+The folder for the web API is `/opt/shuttle.pigeon.webapi/plugins/`.
 
 #### Other transports
 
-A transport that does not have an image is downloaded using the [`get-transport.ps1`](.package/get-transport.ps1) script, which requires PowerShell, the .NET SDK and access to the NuGet sources. The folder that it creates may be mounted, or copied to a custom image:
+A transport that does not have an image is downloaded using the [`get-plugin.ps1`](.package/get-plugin.ps1) script, which requires PowerShell, the .NET SDK and access to the NuGet sources. The folder that it creates may be mounted, or copied to a custom image:
 
 ```powershell
-./get-transport.ps1 -Package {package} -Version {version} -Runtime linux-x64
+./get-plugin.ps1 -Package {package} -Version {version} -Runtime linux-x64
 ```
 
 ### Development
 
-The launch profiles use the `transports` folder in the root of the repository, which is not under source control. The `RabbitMQ` transport is active by default, so it has to be downloaded before the applications are run, and again when its version changes:
+The launch profiles use the `plugins` folder in the root of the repository, which is not under source control. The `RabbitMQ` transport is active by default, so it has to be downloaded before the applications are run, and again when its version changes:
 
 ```powershell
-./.package/get-transport.ps1 -Package Shuttle.Hopper.RabbitMQ -Version 24.0.0-rc.1
+./.package/get-plugin.ps1 -Package Shuttle.Hopper.RabbitMQ -Version 24.0.0-rc.1
 ```
 
 To use Azure Storage Queues instead, download `Shuttle.Hopper.AzureStorageQueues`, rename `Shuttle.Hopper.AzureStorageQueues.settings.inactive.json` in both projects to `Shuttle.Hopper.AzureStorageQueues.settings.json`, and use the `azuresq` URIs in `appsettings.json`. The `Shuttle.Hopper.RabbitMQ.settings.json` files may be renamed in the same way when that transport is not required.
 
 ### Upgrading to 4.0.0
 
-The `Shuttle:Hopper:AzureStorageQueues` and `Shuttle:Hopper:RabbitMQ` sections of `appsettings.json` are no longer used, nor is the connection string with the name of an Azure Storage Queues transport. Move these to the settings file of the transport, and any overrides, such as user secrets, to `Shuttle:Hopper:Transports:{transport}:Options`. The applications do not start without a settings file.
+The `Shuttle:Hopper:AzureStorageQueues` and `Shuttle:Hopper:RabbitMQ` sections of `appsettings.json` are no longer used, nor is the connection string with the name of an Azure Storage Queues transport. Move these to the settings file of the transport, and any overrides, such as user secrets, to `Shuttle:Plugins:Shuttle.Hopper.{transport}:Options`. The applications do not start without a settings file.
 
 The Docker images do not contain any transport, so at least one has to be [added](#adding-a-transport).
 

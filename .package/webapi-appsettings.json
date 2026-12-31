@@ -32,7 +32,7 @@
   "Shuttle": {
     "Access": {
       "Authorization": {
-        "BaseAddress": "__AccessClientBaseAddress__"
+        "BaseAddress": "http://host.docker.internal:5599"
       }
     },
     "Hopper": {

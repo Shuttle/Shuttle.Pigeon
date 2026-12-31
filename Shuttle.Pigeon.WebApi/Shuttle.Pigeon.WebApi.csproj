@@ -16,7 +16,8 @@
     <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
     <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
     <PackageReference Include="Shuttle.Access.AspNetCore" Version="13.0.0-rc.4" />
-    <PackageReference Include="Shuttle.Hopper.Plugins" Version="24.0.0-rc.1" />
+    <PackageReference Include="Shuttle.Hopper" Version="24.0.0-rc.1" />
+    <PackageReference Include="Shuttle.Plugins" Version="1.0.0-rc.1" />
     <PackageReference Include="Scalar.AspNetCore" Version="3.6.0" />
   </ItemGroup>
 

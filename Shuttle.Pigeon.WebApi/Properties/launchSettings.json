@@ -7,7 +7,7 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "CONFIGURATION_FOLDER": ".",
-        "TRANSPORTS_FOLDER": "../../../../transports"
+        "PLUGINS_FOLDER": "../../../../plugins"
       },
       "dotnetRunMessages": true,
       "applicationUrl": "http://localhost:5268"

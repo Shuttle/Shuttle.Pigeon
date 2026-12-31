@@ -1,6 +1,7 @@
 [Dd]eployment
 
-# Published transport plugins
+# Downloaded plugins
+/plugins/
 /transports/
 
 ## Ignore Visual Studio temporary files, build results, and

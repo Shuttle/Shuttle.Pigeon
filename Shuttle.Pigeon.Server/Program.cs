@@ -4,12 +4,12 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using Shuttle.Hopper;
-using Shuttle.Hopper.Plugins;
 using Shuttle.Middleware;
 using Shuttle.Pigeon.MailKit;
 using Shuttle.Pigeon.Postmark;
 using Shuttle.Pigeon.SendGrid;
 using Shuttle.Pigeon.SqlServer;
+using Shuttle.Plugins;
 
 namespace Shuttle.Pigeon.Server;
 
@@ -62,14 +62,14 @@ internal class Program
                         };
                     })
                     .Services
+                    .AddPlugins(configuration, options =>
+                    {
+                        options.PluginFolder = Environment.GetEnvironmentVariable("PLUGINS_FOLDER") ?? options.PluginFolder;
+                        options.SettingsFolder = configurationFolder;
+                    })
                     .AddHopper(options =>
                     {
                         configuration.GetSection(HopperOptions.SectionName).Bind(options);
-                    })
-                    .UseTransportPlugins(configuration, options =>
-                    {
-                        options.PluginFolder = Environment.GetEnvironmentVariable("TRANSPORTS_FOLDER") ?? TransportPluginOptions.DefaultFolder;
-                        options.SettingsFolder = configurationFolder;
                     })
                     .AddMessageHandlersFrom(typeof(Program).Assembly)
                     .Services

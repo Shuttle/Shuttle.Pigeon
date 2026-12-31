@@ -3,8 +3,8 @@ using Scalar.AspNetCore;
 using Serilog;
 using Shuttle.Access.AspNetCore;
 using Shuttle.Hopper;
-using Shuttle.Hopper.Plugins;
 using Shuttle.Pigeon.SqlServer;
+using Shuttle.Plugins;
 
 namespace Shuttle.Pigeon.WebApi;
 
@@ -68,14 +68,14 @@ public class Program
                 loggingBuilder.ClearProviders();
                 loggingBuilder.AddSerilog();
             })
+            .AddPlugins(webApplicationBuilder.Configuration, options =>
+            {
+                options.PluginFolder = Environment.GetEnvironmentVariable("PLUGINS_FOLDER") ?? options.PluginFolder;
+                options.SettingsFolder = configurationFolder;
+            })
             .AddHopper(options =>
             {
                 webApplicationBuilder.Configuration.GetSection(HopperOptions.SectionName).Bind(options);
-            })
-            .UseTransportPlugins(webApplicationBuilder.Configuration, options =>
-            {
-                options.PluginFolder = Environment.GetEnvironmentVariable("TRANSPORTS_FOLDER") ?? TransportPluginOptions.DefaultFolder;
-                options.SettingsFolder = configurationFolder;
             })
             .Services
             .AddPigeon(pigeonBuilder =>
